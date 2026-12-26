@@ -142,7 +142,11 @@ def scene(data):
     tx, ty = P(bw + K / 2, bd + K / 2, bc * fh)
     say = f'{bc} on {nice(bdate)}' if bc else ''
     lx, ly = tx - 40, max(ty + 34, 296)
-    callout = bc and lx - measure(say, 23, 'cond') > 520      # keep clear of the introduction
+    left = lx - measure(say, 23, 'cond')
+    # only where it is clear of the introduction and of every other tower
+    callout = bc and left > 520 and not any(
+        c and left - 12 < P(w + K / 2, d + K / 2)[0] < lx + 20 and P(w, d, c * fh + (12 + c * .22 if c >= 19 else 0))[1] < ly + 14
+        for w, d, c, _ in days)
     b.append(f'<g class="in" style="animation-delay:1.9s"><path d="M{n(tx - 9)} {n(ly - 6)}H{n(lx + 8)}" stroke="#FFD08A" stroke-width="1.4"/>'
              f'<circle cx="{n(tx - 9)}" cy="{n(ly - 6)}" r="3" fill="#FFD08A"/>' +
              text(say, lx, ly, 23, '#FFE3B3', 'cond', 'end') + '</g>' if callout else '')
